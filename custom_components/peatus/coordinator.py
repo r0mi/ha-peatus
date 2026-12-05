@@ -379,6 +379,12 @@ class JourneyData:
     #: rather than naming a place Home Assistant knows; ``None`` otherwise.
     origin_place: str | None = None
     destination_place: str | None = None
+    #: Where each end was resolved to, rounded as planned, however it was
+    #: given — a tracker, a zone, a "lat,lon" pair or a geocoded address — so
+    #: something else can route between the same two points without looking
+    #: the address up again. ``None`` while an end is blank.
+    origin: tuple[float, float] | None = None
+    destination: tuple[float, float] | None = None
     #: What the board actually planned for, which is "now" whenever the chosen
     #: time is missing or already past, whatever the select says.
     time_mode: str = TIME_NOW
@@ -539,8 +545,17 @@ class PeatusJourneyCoordinator(DataUpdateCoordinator[JourneyData]):
         destination_end = await self._async_resolve(self.destination_entity)
         if origin_end is None or destination_end is None:
             # A search box that has not been filled in yet. Nothing is wrong,
-            # so the board is simply empty rather than unavailable.
-            return JourneyData(itineraries=[], walk=None, bicycle=None)
+            # so the board is simply empty rather than unavailable. The end that
+            # is filled in is still published.
+            return JourneyData(
+                itineraries=[],
+                walk=None,
+                bicycle=None,
+                origin_place=origin_end[1] if origin_end else None,
+                destination_place=destination_end[1] if destination_end else None,
+                origin=origin_end[0] if origin_end else None,
+                destination=destination_end[0] if destination_end else None,
+            )
         (origin, origin_place), (destination, destination_place) = (
             origin_end,
             destination_end,
@@ -589,6 +604,8 @@ class PeatusJourneyCoordinator(DataUpdateCoordinator[JourneyData]):
             bicycle=bicycle,
             origin_place=origin_place,
             destination_place=destination_place,
+            origin=origin,
+            destination=destination,
             time_mode=time_mode,
             requested_time=when,
         )

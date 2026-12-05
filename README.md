@@ -372,6 +372,7 @@ instead, because they start whenever you do — a timestamp would only ever say
 | `origin`, `destination` | `Home`, `Work` | |
 | `origin_entity_id`, `destination_entity_id` | `person.romi`, `zone.work` | |
 | `origin_place`, `destination_place` | `null`, `Viru Väljak 4, Kesklinna linnaosa` | What a typed address was matched to; `null` when that end is an entity, a zone or coordinates |
+| `origin_latitude`, `origin_longitude`, `destination_latitude`, `destination_longitude` | `59.3529`, `24.6381`, `59.4359`, `24.7543` | Where each end was resolved to, however it was given, rounded to four decimals as planned; `null` while that end is blank. See [Driving time to the same places](#driving-time-to-the-same-places) |
 | `time_mode`, `requested_time` | `arrive`, `2026-09-23T06:00:00+00:00` | What the board actually planned for: `now` and `null` whenever it fell back to now |
 | `legs` | see below | Every segment of the journey |
 
@@ -725,6 +726,58 @@ automation:
         target:
           entity_id: sensor.peatus_from_to_journey_1
 ```
+
+### Driving time to the same places
+
+A planner is more useful with the time by car beside it, and the
+[Waze Travel Time](https://www.home-assistant.io/integrations/waze_travel_time/)
+integration can be pointed at the same two text boxes. Waze can no longer look
+up addresses, though (its address search has refused Home Assistant's requests
+since late 2026), so give it the places the journey board already found: every
+journey sensor publishes where each end was resolved to as
+`origin_latitude`/`origin_longitude` and
+`destination_latitude`/`destination_longitude`.
+
+1. Create two **Template** sensor helpers, `From coordinates` and
+   `To coordinates`, the second with this state template (the first the same
+   with `origin_`):
+
+   ```jinja
+   {% set s = 'sensor.peatus_from_to_journey_1' %}
+   {{ state_attr(s, 'destination_latitude') }},{{ state_attr(s, 'destination_longitude') }}
+   ```
+
+   and, under **Advanced options**, this availability template, so a blank
+   box makes it unavailable rather than `None,None`:
+
+   ```jinja
+   {{ state_attr('sensor.peatus_from_to_journey_1', 'destination_latitude') is not none }}
+   ```
+
+2. Set up Waze Travel Time with origin `sensor.from_coordinates` and
+   destination `sensor.to_coordinates`. Waze takes a `lat,lon` state as
+   coordinates and routes without searching for anything.
+3. Turn off its polling too, and let one script plan both, the journey board
+   first, so Waze routes between the places just found:
+
+   ```yaml
+   script:
+     plan_journey:
+       alias: Plan the journey
+       # A second press starts the search again instead of being ignored.
+       mode: restart
+       sequence:
+         - action: homeassistant.update_entity
+           target:
+             entity_id: sensor.peatus_from_to_journey_1
+         - action: homeassistant.update_entity
+           target:
+             entity_id: sensor.waze_from_to
+           # A Waze failure leaves the car time stale, not the press failed.
+           continue_on_error: true
+   ```
+
+   and point the **Search** button at `script.plan_journey`.
 
 ### Arriving by the same time every day
 

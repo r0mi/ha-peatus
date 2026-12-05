@@ -169,6 +169,9 @@ async def test_a_typed_address_is_geocoded(hass: HomeAssistant) -> None:
     # The match is published, so a loose one can be seen rather than trusted.
     assert data.origin_place == "Viru Väljak 4"
     assert data.destination_place is None
+    # Both ends are published where they were resolved to, however given.
+    assert data.origin == (59.4359, 24.7543)
+    assert data.destination == (59.39, 24.72)
 
 
 async def test_an_address_is_geocoded_once(hass: HomeAssistant) -> None:

@@ -225,6 +225,7 @@ async def test_empty_slots_still_name_the_places(hass: HomeAssistant, api) -> No
     assert state.attributes["origin_entity_id"] == ORIGIN
     assert state.attributes["origin_place"] is None
     assert state.attributes["destination_place"] is None
+    assert "destination_latitude" in state.attributes
     assert state.attributes["legs"] == []
 
 
@@ -255,6 +256,33 @@ async def test_the_matched_address_is_published(hass: HomeAssistant, api) -> Non
         attributes = hass.states.get(f"sensor.peatus_home_work_{suffix}").attributes
         assert attributes["destination_place"] == "Tallinna Raekoda"
         assert attributes["origin_place"] is None
+        # Where it was found, rounded as planned, for routing elsewhere.
+        assert attributes["destination_latitude"] == 59.437
+        assert attributes["destination_longitude"] == 24.745
+        assert attributes["origin_latitude"] is not None
+
+
+async def test_a_blank_end_still_publishes_the_other(hass: HomeAssistant, api) -> None:
+    """Half a search typed in: the filled end is located, the blank one is not."""
+    api.async_geocode_place = AsyncMock(
+        return_value=Place(label="Tallinna Raekoda", lat=59.437, lon=24.745)
+    )
+    entry = build_entry(
+        **{
+            CONF_ORIGIN_ENTITY: "input_text.from",
+            CONF_DESTINATION_ENTITY: "input_text.to",
+        }
+    )
+    hass.states.async_set("input_text.from", "")
+    hass.states.async_set("input_text.to", "raekoda")
+    await setup_entry(hass, entry)
+
+    attributes = hass.states.get("sensor.peatus_home_work_journey_1").attributes
+    assert attributes["origin_latitude"] is None
+    assert attributes["origin_longitude"] is None
+    assert attributes["destination_place"] == "Tallinna Raekoda"
+    assert attributes["destination_latitude"] == 59.437
+    api.async_plan.assert_not_awaited()
 
 
 async def test_friendly_names(hass: HomeAssistant, api) -> None:
