@@ -73,6 +73,14 @@
           "bike_optimize": "Rattamarsruudi eelistus",
           "max_walk_distance": "Pikim jalgsitee"
         }
+      },
+      "reconfigure": {
+        "title": "Muuda, kus teekond kulgeb",
+        "description": "Vali tabloo {title} kummassegi otsa uued kohad. Tabloo olemite ID-d jäävad samaks, nii et selle sensoreid kasutavad töölauad ja automatiseeringud töötavad edasi; nende nimed järgivad uusi kohti. Kasuta seda, kui ühe otsa koht on eemaldatud või ümber nimetatud — näiteks tsoon on asendatud — ja tabloo on muutunud kättesaamatuks. Transpordiliigid, liinid ja kiirused on menüüs Seadista.",
+        "data": {
+          "origin_entity": "Kust",
+          "destination_entity": "Kuhu"
+        }
       }
     },
     "error": {
@@ -80,11 +88,14 @@
       "no_stops_found": "Ükski peatus ei vastanud sellele nimele.",
       "unknown_stop": "Sellise GTFS ID-ga peatust ei leidu.",
       "same_stop": "Sihtpeatus peab erinema väljumispeatusest.",
-      "same_place": "Sihtkoht peab erinema lähtekohast."
+      "same_place": "Sihtkoht peab erinema lähtekohast.",
+      "journey_exists": "Nende kahe koha vahel on juba teine teekonna tabloo."
     },
     "abort": {
       "already_configured": "See peatuse ja sihtkoha kombinatsioon on juba seadistatud.",
-      "already_configured_journey": "Nende kahe koha vaheline teekond on juba seadistatud."
+      "already_configured_journey": "Nende kahe koha vaheline teekond on juba seadistatud.",
+      "reconfigure_successful": "Teekond kulgeb nüüd uute kohtade vahel.",
+      "reconfigure_stop_board": "Väljumiste tablood ei saa teise peatusesse viia. Lisa teise peatuse jaoks uus tabloo; selle tabloo transpordiliigid, liinid ja uuendamise intervall on menüüs Seadista."
     }
   },
   "options": {

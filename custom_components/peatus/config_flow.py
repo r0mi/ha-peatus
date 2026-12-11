@@ -470,6 +470,85 @@ class PeatusConfigFlow(ConfigFlow, domain=DOMAIN):
         """
         return f"{BOARD_JOURNEY}:{self._origin_entity}|{self._destination_entity}"
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Move an existing journey board to another pair of places.
+
+        This is how a board is mended when the place at one end is removed or
+        renamed, such as a zone being replaced, so its sensors stop being
+        unavailable without losing their entity IDs. The entity registry keeps
+        the IDs it already has, so dashboards and automations keep working,
+        while the friendly names follow the new places.
+
+        A stop board cannot be moved this way: its stop and destination decide
+        which lines and modes make sense, so a different stop is a new board.
+        """
+        entry = self._get_reconfigure_entry()
+        if board_type(entry) != BOARD_JOURNEY:
+            return self.async_abort(reason="reconfigure_stop_board")
+
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            origin = user_input[CONF_ORIGIN_ENTITY]
+            destination = user_input[CONF_DESTINATION_ENTITY]
+            self._origin_entity = origin
+            self._destination_entity = destination
+            unique_id = self._journey_unique_id()
+            if origin == destination:
+                errors[CONF_DESTINATION_ENTITY] = "same_place"
+            elif any(
+                other.unique_id == unique_id and other.entry_id != entry.entry_id
+                for other in self._async_current_entries(include_ignore=False)
+            ):
+                errors["base"] = "journey_exists"
+            else:
+                data = entry.data
+                # An end that is kept keeps the name it was given, even if its
+                # entity has been renamed since: only a new place is named anew.
+                origin_name = (
+                    data.get(CONF_ORIGIN_NAME)
+                    if origin == data.get(CONF_ORIGIN_ENTITY)
+                    else None
+                ) or self._place_name(origin)
+                destination_name = (
+                    data.get(CONF_DESTINATION_NAME)
+                    if destination == data.get(CONF_DESTINATION_ENTITY)
+                    else None
+                ) or self._place_name(destination)
+                # A title the user has written themselves is theirs to keep;
+                # only the one made from the place names follows the places.
+                old_title = (
+                    f"{data.get(CONF_ORIGIN_NAME)} → {data.get(CONF_DESTINATION_NAME)}"
+                )
+                title = (
+                    f"{origin_name} → {destination_name}"
+                    if entry.title == old_title
+                    else entry.title
+                )
+                return self.async_update_reload_and_abort(
+                    entry,
+                    unique_id=unique_id,
+                    title=title,
+                    data_updates={
+                        CONF_ORIGIN_ENTITY: origin,
+                        CONF_ORIGIN_NAME: origin_name,
+                        CONF_DESTINATION_ENTITY: destination,
+                        CONF_DESTINATION_NAME: destination_name,
+                    },
+                )
+
+        suggested = user_input or {
+            CONF_ORIGIN_ENTITY: entry.data[CONF_ORIGIN_ENTITY],
+            CONF_DESTINATION_ENTITY: entry.data[CONF_DESTINATION_ENTITY],
+        }
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(JOURNEY_SCHEMA, suggested),
+            errors=errors,
+            description_placeholders={"title": entry.title},
+        )
+
     async def async_step_search(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:

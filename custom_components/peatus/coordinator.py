@@ -302,7 +302,8 @@ def _locate(hass: HomeAssistant, entity_id: str) -> tuple[float, float] | str | 
     if (match := _COORDINATES.fullmatch(found.strip())) is None:
         if (state := hass.states.get(entity_id)) is None:
             raise UpdateFailed(
-                f"{entity_id} does not exist; choose the journey's ends again"
+                f"{entity_id} does not exist; reconfigure the board to choose "
+                "its ends again"
             )
         text = found.strip()
         if not text:

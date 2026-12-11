@@ -195,6 +195,15 @@ Journeys are planned from where you are *now*. Coordinates are rounded to about
 eleven metres before planning, so a phone's GPS drifting while it sits on the
 table does not re-plan the walk and rewrite every sensor on each poll.
 
+The settings can be changed later with the **Configure** button, and the two
+places with **Reconfigure** in the entry's ⋮ menu. Reconfigure is how you mend
+a board whose place has gone away: if a zone at one end is deleted or replaced,
+the board becomes unavailable and its log message says which end is missing.
+Pick the new place, and the board keeps its entity IDs, so the dashboards and
+automations using its sensors carry on unchanged. Only the names change: an
+end you replace is named after the new place, and the entry's title follows
+unless you have renamed it yourself.
+
 ## Updating on demand instead of on a timer
 
 Every board polls on the interval you gave it. You can turn that off and

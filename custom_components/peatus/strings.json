@@ -73,6 +73,14 @@
           "bike_optimize": "Cycling route preference",
           "max_walk_distance": "Longest walk"
         }
+      },
+      "reconfigure": {
+        "title": "Change where the journey runs",
+        "description": "Pick new places for either end of {title}. The board keeps its entity IDs, so dashboards and automations using its sensors keep working; their names follow the new places. Use this when a place at one end has been removed or renamed — a zone that was replaced, say — and the board has become unavailable. Modes, lines and speeds are under Configure.",
+        "data": {
+          "origin_entity": "From",
+          "destination_entity": "To"
+        }
       }
     },
     "error": {
@@ -80,11 +88,14 @@
       "no_stops_found": "No stops matched that name.",
       "unknown_stop": "No stop exists with that GTFS ID.",
       "same_stop": "The destination must be different from the departure stop.",
-      "same_place": "The destination must be different from the starting place."
+      "same_place": "The destination must be different from the starting place.",
+      "journey_exists": "Another journey board already runs between these two places."
     },
     "abort": {
       "already_configured": "This stop and destination combination is already set up.",
-      "already_configured_journey": "A journey between these two places is already set up."
+      "already_configured_journey": "A journey between these two places is already set up.",
+      "reconfigure_successful": "The journey now runs between the new places.",
+      "reconfigure_stop_board": "A departure board cannot be moved to another stop. Add a new board for the other stop; this one's modes, lines and update interval are under Configure."
     }
   },
   "options": {
